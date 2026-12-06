@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Watchlist" />
+  <meta name="theme-color" content="#0b0e17" />
+  <title>Personal TV & Streaming Watchlist — Germany</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --surface: #131826;
+      --surface-2: #1a2135;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f5fa;
+      --muted: #9aa4bf;
+      --accent: #7c5cff;
+      --accent-2: #38bdf8;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 16px 14px 130px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      background: rgba(26, 33, 53, 0.96);
+      color: #fff;
+      border: 1px solid rgba(124, 92, 255, 0.55);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #171d30 0%, #101524 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+    }
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .badge-de {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button, select, input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      min-height: 42px;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 180px;
+      background: linear-gradient(135deg, #7c5cff 0%, #5b3df5 100%);
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 20px rgba(124, 92, 255, 0.35);
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 0.84rem;
+    }
+
+    /* Clickable 5-Counter Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 520px) {
+      .stats-grid {
+        gap: 6px;
+      }
+      .stat-box {
+        padding: 8px 4px;
+      }
+      .stat-num {
+        font-size: 1.08rem;
+      }
+      .stat-label {
+        font-size: 0.66rem;
+      }
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .stat-box:hover {
+      background: var(--surface-2);
+    }
+    .stat-box:active {
+      transform: scale(0.97);
+    }
+    .stat-box.active-stat {
+      background: var(--surface-2);
+      border-width: 2px;
+      box-shadow: 0 0 0 2px rgba(124, 92, 255, 0.25);
+    }
+    .stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .stat-hint {
+      font-size: 0.62rem;
+      color: var(--muted);
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .global-filter-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(124, 92, 255, 0.14);
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+    .global-filter-banner.visible {
+      display: flex;
+    }
+
+    /* Scrollable Category Tabs & Filter Pills */
+    .tabs-scroll, .pills-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .tabs-scroll::-webkit-scrollbar, .pills-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(124, 92, 255, 0.35);
+    }
+
+    .pill-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      min-height: 36px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill-btn.active {
+      background: #f3f5fa;
+      color: #0b0e17;
+      border-color: #f3f5fa;
+    }
+
+    /* Search Input */
+    .search-wrap {
+      margin-bottom: 16px;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      outline: none;
+      min-height: 44px;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease;
+    }
+    .card.border-watching { border-color: rgba(56, 189, 248, 0.55); }
+    .card.border-maybe { border-color: rgba(245, 158, 11, 0.45); }
+    .card.border-dnf { border-color: rgba(251, 113, 133, 0.45); }
+
+    /* Dual-Layer Poster Banner */
+    .poster-banner {
+      position: relative;
+      height: 205px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px;
+      user-select: none;
+    }
+    .poster-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(18px) brightness(0.6);
+      transform: scale(1.22);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .poster-backdrop.loaded {
+      opacity: 0.65;
+    }
+    .poster-img-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .poster-img {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+    }
+    .poster-img.loaded {
+      opacity: 1;
+    }
+    .poster-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 14, 23, 0.5) 0%, rgba(11, 14, 23, 0.18) 42%, rgba(19, 24, 38, 0.98) 100%);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .poster-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .poster-top, .poster-bottom {
+      position: relative;
+      z-index: 4;
+    }
+    .poster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rank-pill, .plat-pill, .rating-pill, .state-pill {
+      background: rgba(11, 14, 23, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .rank-pill { color: var(--gold); }
+    .plat-pill { color: #e2e8f0; }
+    .rating-pill { color: var(--emerald); white-space: nowrap; }
+    .rating-pill span { color: var(--gold); }
+    .state-pill.pill-watching { background: rgba(14, 116, 144, 0.9); color: #e0f2fe; border-color: rgba(56, 189, 248, 0.6); }
+    .state-pill.pill-maybe { background: rgba(146, 64, 14, 0.9); color: #fef3c7; border-color: rgba(245, 158, 11, 0.6); }
+    .state-pill.pill-dnf { background: rgba(159, 18, 57, 0.9); color: #ffe4e6; border-color: rgba(251, 113, 133, 0.6); }
+
+    .show-title {
+      font-size: 1.14rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      line-height: 1.25;
+    }
+    .show-meta {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .note-box {
+      background: rgba(11, 14, 23, 0.58);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+      color: #dbe3f4;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .status-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    select.status-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 40px;
+      cursor: pointer;
+    }
+    select.status-select.st-want { border-color: rgba(124, 92, 255, 0.65); color: #c4b5fd; }
+    select.status-select.st-maybe { border-color: rgba(245, 158, 11, 0.65); color: #fcd34d; }
+    select.status-select.st-watching { border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
+    select.status-select.st-dnf { border-color: rgba(251, 113, 133, 0.65); color: #fda4af; }
+    select.status-select.st-watched { border-color: rgba(52, 211, 153, 0.65); color: #6ee7b7; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 13, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast">
+    <span class="toast-dot"></span>
+    <span id="toastText">Status updated</span>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="title-row">
+      <h1>Personal TV &amp; Streaming Watchlist</h1>
+      <span class="badge-de">GERMANY</span>
+    </div>
+    <p class="subtitle">Zero Drug-Trade Glorification · Zero Sadistic Gore · Smart, High-Craft Storytelling</p>
+    <div class="action-row">
+      <button type="button" class="btn-primary" id="randomBtn">✨ Pick Tonight's Show</button>
+      <button type="button" class="btn-secondary" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <!-- Clickable 5-Counter Stats Strip -->
+  <section class="stats-grid" id="statsGrid"></section>
+
+  <!-- Active Global Status Filter Banner -->
+  <div class="global-filter-banner" id="globalFilterBanner">
+    <span id="globalFilterText">Showing all shows marked: Watching</span>
+    <button type="button" class="pill-btn active" id="clearGlobalFilterBtn" style="min-height:30px;padding:4px 10px;">Show Tab View</button>
+  </div>
+
+  <!-- Category Tabs & Filter Pills -->
+  <nav class="tabs-scroll" id="tabsBar" aria-label="Watchlist Categories"></nav>
+  <div class="pills-scroll" id="platformBar" aria-label="Streaming Platforms"></div>
+  <div class="pills-scroll" id="statusFilterBar" aria-label="Tracking Status Filters"></div>
+
+  <!-- Search Input -->
+  <div class="search-wrap">
+    <input type="search" id="searchInput" class="search-input" placeholder="Search titles, platforms, genres, or notes..." />
+  </div>
+
+  <!-- Main Cards Grid -->
+  <main class="cards-grid" id="cardsGrid"></main>
+
+  <!-- Randomizer Modal -->
+  <div class="modal-backdrop" id="randomModal">
+    <div class="modal-card">
+      <div class="modal-title">🎬 Tonight's Top Pick For You</div>
+      <div id="randomModalBody"></div>
+      <div class="action-row" style="margin-top: 14px;">
+        <button type="button" class="btn-primary" id="rerollBtn">🎲 Spin Another</button>
+        <button type="button" class="btn-secondary" id="closeModalBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_OVERRIDES = {};
+
+      const SHOWS = [
+        // WATCHLIST (18)
+        { id: "succession", tab: "watchlist", rank: 1, title: "Succession", query: "Succession", year: 2018, platform: "HBO Max", rt: "95%", imdb: "8.8", meta: "4 Seasons, Complete · Power & Media Drama", note: "Top-5 all-time drama; razor-sharp media-empire power plays with zero gore and an all-time great finale.", defaultStatus: "Want to Watch", theme: ["#451a03", "#92400e", "skyline"] },
+        { id: "slow-horses", tab: "watchlist", rank: 2, title: "Slow Horses", query: "Slow Horses", year: 2022, platform: "Apple TV+", rt: "98%", imdb: "8.3", meta: "6 Seasons · British MI5 Spy Thriller", note: "Gary Oldman leads exiled MI5 misfits outsmarting headquarters; tight 6-episode seasons with dry wit and zero bleakness.", defaultStatus: "Want to Watch", theme: ["#0f172a", "#1e3a8a", "compass"] },
+        { id: "the-empress", tab: "watchlist", rank: 3, title: "The Empress (Die Kaiserin)", query: "Die Kaiserin", year: 2022, lang: "German", platform: "Netflix", rt: "87%", imdb: "7.8", meta: "3 Seasons, Complete · Royal & Period Romance", note: "Lush 19th-century Austrian royal passion and court intrigue matching Outlander, The Crown, and Bridgerton.", defaultStatus: "Want to Watch", theme: ["#3b0764", "#701a75", "crown"] },
+        { id: "gilded-age", tab: "watchlist", rank: 4, title: "The Gilded Age", query: "The Gilded Age", year: 2022, platform: "HBO Max", rt: "87%", imdb: "8.1", meta: "4 Seasons, Renewed · 1880s High-Society Drama", note: "1880s New York high-society battles from Downton Abbey's creator; lavish, witty, and zero violence.", defaultStatus: "Want to Watch", theme: ["#422006", "#854d0e", "crown"] },
+        { id: "hostage", tab: "watchlist", rank: 5, title: "Hostage", query: "Hostage", year: 2025, platform: "Netflix", rt: "82%", imdb: "7.2", meta: "5 Episodes, Complete · Political Crisis Thriller", note: "British PM & French President face a kidnapping/blackmail crisis; pure Diplomat energy in one tight weekend.", defaultStatus: "Want to Watch", theme: ["#450a0a", "#7f1d1d", "shield"] },
+        { id: "big-little-lies", tab: "watchlist", rank: 6, title: "Big Little Lies", query: "Big Little Lies", year: 2017, platform: "HBO Max", rt: "89%", imdb: "8.4", meta: "2 Seasons · Coastal High-Society Mystery", note: "Reese Witherspoon & Nicole Kidman in a gripping Monterey whodunit; content note: sensitive domestic abuse storyline.", defaultStatus: "Want to Watch", theme: ["#083344", "#155e75", "waves"] },
+        { id: "poldark", tab: "watchlist", rank: 7, title: "Poldark", query: "Poldark", year: 2015, platform: "Prime Video", rt: "90%", imdb: "8.3", meta: "5 Seasons, Complete · 18th-Century Period Romance", note: "Closest spiritual cousin to Outlander—sweeping Cornish cliffs, passionate romance, and fierce loyalty.", defaultStatus: "Want to Watch", theme: ["#064e3b", "#065f46", "waves"] },
+        { id: "the-residence", tab: "watchlist", rank: 8, title: "The Residence", query: "The Residence", year: 2025, platform: "Netflix", rt: "84%", imdb: "7.7", meta: "8 Episodes, Complete · White House Whodunit", note: "Witty, zero-gore Shonda Rhimes White House murder mystery led by an eccentric detective.", defaultStatus: "Want to Watch", theme: ["#1e1b4b", "#3730a3", "key"] },
+        { id: "borgen", tab: "watchlist", rank: 9, title: "Borgen", query: "Borgen", year: 2010, platform: "Netflix", rt: "95%", imdb: "8.5", meta: "4 Seasons, Complete · Political Drama", note: "The Danish political drama that inspired The Diplomat—smart coalition maneuvering, zero sleaze.", defaultStatus: "Want to Watch", theme: ["#172554", "#1d4ed8", "skyline"] },
+        { id: "white-lotus", tab: "watchlist", rank: 10, title: "The White Lotus", query: "The White Lotus", year: 2021, platform: "HBO Max", rt: "90%", imdb: "8.0", meta: "3 Seasons, Anthology · Luxury Resort Satire", note: "Each season is a standalone luxury-resort mystery/satire; clever, darkly funny, and visually stunning.", defaultStatus: "Want to Watch", theme: ["#064e3b", "#047857", "waves"] },
+        { id: "queen-charlotte", tab: "watchlist", rank: 11, title: "Queen Charlotte", query: "Queen Charlotte: A Bridgerton Story", year: 2023, platform: "Netflix", rt: "94%", imdb: "7.4", meta: "6 Episodes, Complete · Royal Romance", note: "Tighter, sharper, and more emotionally grounded than main Bridgerton, with a great payoff.", defaultStatus: "Want to Watch", theme: ["#4c0519", "#881337", "crown"] },
+        { id: "kleo", tab: "watchlist", rank: 12, title: "Kleo", query: "Kleo", year: 2022, platform: "Netflix", rt: "91%", imdb: "7.6", meta: "2 Seasons, Complete · Post-Cold War Spy Thriller", note: "Stylish, darkly funny post-Berlin Wall ex-Stasi spy thriller.", defaultStatus: "Want to Watch", theme: ["#3f6212", "#4d7c0f", "compass"] },
+        { id: "last-kingdom", tab: "watchlist", rank: 13, title: "The Last Kingdom", query: "The Last Kingdom", year: 2015, platform: "Netflix", rt: "91%", imdb: "8.5", meta: "5 Seasons, Complete · Historical Adventure", note: "Fast-paced historical adventure; treat Season 5's finale (9.6/10) as the true end and skip the movie.", defaultStatus: "Want to Watch", theme: ["#1c1917", "#44403c", "shield"] },
+        { id: "band-of-brothers", tab: "watchlist", rank: 14, title: "Band of Brothers", query: "Band of Brothers", year: 2001, platform: "HBO Max", rt: "94%", imdb: "9.4", meta: "10 Episodes, Complete · WWII Historical Drama", note: "Widely voted the #1 miniseries ever; uplifting WWII brotherhood without Vikings-style cruelty.", defaultStatus: "Want to Watch", theme: ["#1e293b", "#334155", "shield"] },
+        { id: "ted-lasso", tab: "watchlist", rank: 15, title: "Ted Lasso", query: "Ted Lasso", year: 2020, platform: "Apple TV+", rt: "90%", imdb: "8.8", meta: "3 Seasons, Complete · Feel-Good Comedy-Drama", note: "Ultimate feel-good, witty, zero-stress watch about an American coach managing a UK soccer team.", defaultStatus: "Want to Watch", theme: ["#064e3b", "#15803d", "compass"] },
+        { id: "severance", tab: "watchlist", rank: 16, title: "Severance", query: "Severance", year: 2022, platform: "Apple TV+", rt: "95%", imdb: "8.7", meta: "2 Seasons, Ongoing · Corporate Mystery Thriller", note: "Clever, gripping corporate mystery thriller with zero gore (note: Season 2 ends on a major hook).", defaultStatus: "Want to Watch", theme: ["#0f172a", "#0369a1", "key"] },
+        { id: "new-amsterdam", tab: "watchlist", rank: 17, title: "New Amsterdam", query: "New Amsterdam", year: 2018, platform: "Prime Video", rt: "42%", imdb: "8.0", meta: "5 Seasons, Complete · Uplifting Medical Drama", note: "Optional comfort TV for Seasons 1–2; gets preachier in later seasons.", defaultStatus: "Maybe", theme: ["#0c4a6e", "#0284c7", "shield"] },
+        { id: "mad-men", tab: "watchlist", rank: 18, title: "Mad Men", query: "Mad Men", year: 2007, platform: "Prime Video", rt: "94%", imdb: "8.7", meta: "7 Seasons, Complete · 1960s Prestige Drama", note: "Seen 10 years ago—great 1960s craft, though a slow burn if you want a brand-new fast thriller.", defaultStatus: "Maybe", theme: ["#1e1b4b", "#312e81", "skyline"] },
+
+        // SEEN & LOVED (15)
+        { id: "outlander", tab: "loved", title: "Outlander", query: "Outlander", year: 2014, platform: "Netflix", rt: "89%", imdb: "8.4", meta: "8 Seasons, Complete · Historical Romance", note: "Loved loved loved—sweeping Scottish romance, fierce loyalty, and emotional stakes.", defaultStatus: "Watched", theme: ["#064e3b", "#0f766e", "crown"] },
+        { id: "blood-of-my-blood", tab: "loved", title: "Outlander: Blood of My Blood", query: "Outlander: Blood of My Blood", year: 2025, platform: "Prime Video", rt: "86%", imdb: "7.9", meta: "2 Seasons · Outlander Prequel", note: "Liked it—enjoyed the backstory even if nothing quite tops Jamie and Claire.", defaultStatus: "Watched", theme: ["#134e4a", "#115e59", "crown"] },
+        { id: "queens-gambit", tab: "loved", title: "The Queen's Gambit", query: "The Queen's Gambit", year: 2020, platform: "Netflix", rt: "96%", imdb: "8.5", meta: "Limited Series · 1960s Drama", note: "All-time favorite—elite period style, brilliant protagonist, and deeply satisfying arc.", defaultStatus: "Watched", theme: ["#312e81", "#4338ca", "crown"] },
+        { id: "the-crown", tab: "loved", title: "The Crown", query: "The Crown", year: 2016, platform: "Netflix", rt: "85%", imdb: "8.6", meta: "6 Seasons, Complete · Royal Prestige", note: "Gold standard for lavish historical drama and palace politics.", defaultStatus: "Watched", theme: ["#422006", "#713f12", "crown"] },
+        { id: "the-diplomat", tab: "loved", title: "The Diplomat", query: "The Diplomat", year: 2023, platform: "Netflix", rt: "90%", imdb: "8.0", meta: "Political Thriller", note: "Razor-sharp political crisis pacing and witty dialogue.", defaultStatus: "Watched", theme: ["#1e3a8a", "#1d4ed8", "skyline"] },
+        { id: "lupin", tab: "loved", title: "Lupin", query: "Lupin", year: 2021, platform: "Netflix", rt: "98%", imdb: "7.5", meta: "Heist & Mystery Thriller", note: "Clever Parisian gentleman-thief twists with zero bleakness.", defaultStatus: "Watched", theme: ["#1e1b4b", "#4c1d95", "key"] },
+        { id: "bridgerton", tab: "loved", title: "Bridgerton", query: "Bridgerton", year: 2020, platform: "Netflix", rt: "82%", imdb: "7.4", meta: "Regency Romance", note: "Lush escapism, Regency glamour, and high-society romance.", defaultStatus: "Watched", theme: ["#4c0519", "#9d174d", "crown"] },
+        { id: "lincoln-lawyer", tab: "loved", title: "The Lincoln Lawyer", query: "The Lincoln Lawyer", year: 2022, platform: "Netflix", rt: "90%", imdb: "7.8", meta: "Legal Thriller", note: "Smart courtroom problem-solving and sunny LA momentum.", defaultStatus: "Watched", theme: ["#0f172a", "#0284c7", "key"] },
+        { id: "money-heist", tab: "loved", title: "Money Heist (La Casa de Papel)", query: "La Casa de Papel", year: 2017, lang: "Spanish", platform: "Netflix", rt: "94%", imdb: "8.2", meta: "Heist Thriller", note: "High-adrenaline mastermind heist with lovable characters.", defaultStatus: "Watched", theme: ["#450a0a", "#991b1b", "key"] },
+        { id: "homeland", tab: "loved", title: "Homeland", query: "Homeland", year: 2011, platform: "Disney+", rt: "85%", imdb: "8.3", meta: "8 Seasons, Complete · Espionage Thriller", note: "Gripping intelligence operations and high-wire tension.", defaultStatus: "Watched", theme: ["#0f172a", "#334155", "compass"] },
+        { id: "stranger-things", tab: "loved", title: "Stranger Things", query: "Stranger Things", year: 2016, platform: "Netflix", rt: "91%", imdb: "8.6", meta: "Sci-Fi Adventure", note: "Heartfelt character loyalty mixed with 80s mystery.", defaultStatus: "Watched", theme: ["#450a0a", "#7f1d1d", "compass"] },
+        { id: "designated-survivor", tab: "loved", title: "Designated Survivor", query: "Designated Survivor", year: 2016, platform: "Netflix", rt: "71%", imdb: "7.5", meta: "Political Thriller", note: "Compelling White House crisis leadership and conspiracy.", defaultStatus: "Watched", theme: ["#172554", "#1e40af", "shield"] },
+        { id: "the-recruit", tab: "loved", title: "The Recruit", query: "The Recruit", year: 2022, platform: "Netflix", rt: "77%", imdb: "7.4", meta: "CIA Spy Thriller", note: "Fast-talking CIA lawyer thrown into international espionage.", defaultStatus: "Watched", theme: ["#0c4a6e", "#0369a1", "compass"] },
+        { id: "the-night-agent", tab: "loved", title: "The Night Agent", query: "The Night Agent", year: 2023, platform: "Netflix", rt: "79%", imdb: "7.5", meta: "Action Conspiracy Thriller", note: "Propulsive White House conspiracy thriller.", defaultStatus: "Watched", theme: ["#0f172a", "#1e293b", "shield"] },
+        { id: "suits", tab: "loved", title: "Suits", query: "Suits", year: 2011, platform: "Netflix", rt: "91%", imdb: "8.4", meta: "9 Seasons, Complete · Legal Drama", note: "Sharp banter, high-stakes corporate deals, and loyalty.", defaultStatus: "Watched", theme: ["#1e1b4b", "#3730a3", "skyline"] },
+
+        // MIXED / ANNOYING ENDINGS (10)
+        { id: "house-of-dragon", tab: "mixed", title: "House of the Dragon", query: "House of the Dragon", year: 2022, platform: "HBO Max", rt: "84%", imdb: "8.4", meta: "Fantasy Prequel", note: "Not super impressed—dour tone and nowhere near early Game of Thrones.", defaultStatus: "Watched", theme: ["#450a0a", "#7f1d1d", "shield"] },
+        { id: "rings-of-power", tab: "mixed", title: "The Rings of Power", query: "The Lord of the Rings: The Rings of Power", year: 2022, platform: "Prime Video", rt: "84%", imdb: "6.9", meta: "3 Seasons · Fantasy", note: "Mad at the ending and not nearly as good as the LOTR movies.", defaultStatus: "Watched", theme: ["#422006", "#78350f", "crown"] },
+        { id: "neagley", tab: "mixed", title: "Neagley", query: "Neagley", year: 2026, platform: "Prime Video", rt: "94%", imdb: "7.3", meta: "Detective Thriller", note: "Enjoyed the investigation until the frustrating ending.", defaultStatus: "Watched", theme: ["#0f172a", "#334155", "key"] },
+        { id: "unfamiliar", tab: "mixed", title: "Unfamiliar", query: "Unfamiliar", year: 2025, platform: "Netflix", rt: "78%", imdb: "6.9", meta: "Mystery Thriller", note: "Annoyed by the ending.", defaultStatus: "Watched", theme: ["#1e1b4b", "#312e81", "key"] },
+        { id: "shadow-and-bone", tab: "mixed", title: "Shadow and Bone", query: "Shadow and Bone", year: 2021, platform: "Netflix", rt: "84%", imdb: "7.6", meta: "2 Seasons · Canceled", note: "Watched both seasons, then Netflix canceled it on a cliffhanger.", defaultStatus: "Watched", theme: ["#1e1b4b", "#4c1d95", "compass"] },
+        { id: "the-gentlemen", tab: "mixed", title: "The Gentlemen", query: "The Gentlemen", year: 2024, platform: "Netflix", rt: "75%", imdb: "8.0", meta: "Crime Capers", note: "Good style and wit, though a bit too violent.", defaultStatus: "Watched", theme: ["#064e3b", "#14532d", "key"] },
+        { id: "black-doves", tab: "mixed", title: "Black Doves", query: "Black Doves", year: 2024, platform: "Netflix", rt: "92%", imdb: "7.2", meta: "Spy Thriller", note: "Fine spy thriller, though a bit depressing.", defaultStatus: "Watched", theme: ["#0f172a", "#1e293b", "compass"] },
+        { id: "unorthodox", tab: "mixed", title: "Unorthodox", query: "Unorthodox", year: 2020, platform: "Netflix", rt: "96%", imdb: "8.0", meta: "Limited Series", note: "Okay miniseries.", defaultStatus: "Watched", theme: ["#1e293b", "#475569", "compass"] },
+        { id: "zero-day", tab: "mixed", title: "Zero Day", query: "Zero Day", year: 2025, platform: "Netflix", rt: "53%", imdb: "7.0", meta: "Political Thriller", note: "Watched; decent premise but uneven.", defaultStatus: "Watched", theme: ["#0f172a", "#334155", "shield"] },
+        { id: "bodyguard", tab: "mixed", title: "Bodyguard", query: "Bodyguard", year: 2018, platform: "Netflix", rt: "93%", imdb: "8.1", meta: "6 Episodes", note: "Watched years ago, mostly forgot it.", defaultStatus: "Watched", theme: ["#1e293b", "#334155", "shield"] },
+
+        // DROPPED & SKIPS (20)
+        { id: "house-of-guinness", tab: "skips", title: "House of Guinness", query: "House of Guinness", year: 2025, platform: "Netflix", rt: "90%", imdb: "7.3", meta: "Dropped · Period Drama", note: "Bored by it—Peaky Blinders creator style didn't click.", defaultStatus: "Didn't Finish", theme: ["#1c1917", "#292524", "crown"] },
+        { id: "vikings", tab: "skips", title: "Vikings", query: "Vikings", year: 2013, platform: "Netflix", rt: "93%", imdb: "8.5", meta: "Dropped · Historical Action", note: "Stopped because of Ivar the Boneless's sadistic cruelty.", defaultStatus: "Didn't Finish", theme: ["#450a0a", "#7f1d1d", "shield"] },
+        { id: "beef", tab: "skips", title: "BEEF", query: "BEEF", year: 2023, platform: "Netflix", rt: "98%", imdb: "8.0", meta: "Dropped · Dark Comedy", note: "Hated it—not your style.", defaultStatus: "Didn't Finish", theme: ["#450a0a", "#991b1b", "key"] },
+        { id: "house-of-cards", tab: "skips", title: "House of Cards", query: "House of Cards", year: 2013, platform: "Netflix", rt: "77%", imdb: "8.6", meta: "Dropped · Political Drama", note: "Dropped after a few seasons.", defaultStatus: "Didn't Finish", theme: ["#0f172a", "#1e293b", "skyline"] },
+        { id: "berlin", tab: "skips", title: "Berlin", query: "Berlin", year: 2023, platform: "Netflix", rt: "65%", imdb: "7.0", meta: "Dropped · Heist Spin-Off", note: "Dropped—not nearly as good as Money Heist.", defaultStatus: "Didn't Finish", theme: ["#312e81", "#4338ca", "key"] },
+        { id: "fool-me-once", tab: "skips", title: "Fool Me Once", query: "Fool Me Once", year: 2024, platform: "Netflix", rt: "71%", imdb: "6.8", meta: "Dropped · Harlan Coben Thriller", note: "Thought it was horrible.", defaultStatus: "Didn't Finish", theme: ["#1e293b", "#334155", "key"] },
+        { id: "snowfall", tab: "skips", title: "Snowfall", query: "Snowfall", year: 2017, platform: "Disney+", rt: "84%", imdb: "8.4", meta: "Hard Skip · Drug Trade Drama", note: "Hard skip—centers on building a 1980s crack cocaine empire.", defaultStatus: "Didn't Finish", theme: ["#450a0a", "#7f1d1d", "shield"] },
+        { id: "mobland", tab: "skips", title: "MobLand", query: "MobLand", year: 2025, platform: "Paramount+", rt: "78%", imdb: "7.9", meta: "Hard Skip · London Gangster War", note: "Hard skip—Guy Ritchie crime-family turf war with heavy blood-stained gang violence.", defaultStatus: "Didn't Finish", theme: ["#450a0a", "#7f1d1d", "shield"] },
+        { id: "peaky-blinders", tab: "skips", title: "Peaky Blinders", query: "Peaky Blinders", year: 2013, platform: "Netflix", rt: "93%", imdb: "8.8", meta: "Hard Skip · Gangster & Opium Drama", note: "Hard skip—razor-blade gang violence, opium/cocaine smuggling, and bleak PTSD.", defaultStatus: "Didn't Finish", theme: ["#1c1917", "#44403c", "shield"] },
+        { id: "breaking-bad", tab: "skips", title: "Breaking Bad", query: "Breaking Bad", year: 2008, platform: "Netflix", rt: "96%", imdb: "9.5", meta: "Hard Skip · Meth Cartel Drama", note: "Hard skip—drug manufacturing/cartel dealbreaker.", defaultStatus: "Didn't Finish", theme: ["#064e3b", "#14532d", "shield"] },
+        { id: "better-call-saul", tab: "skips", title: "Better Call Saul", query: "Better Call Saul", year: 2015, platform: "Netflix", rt: "98%", imdb: "9.0", meta: "Hard Skip · Cartel Spin-Off", note: "Hard skip—same cartel/drug universe.", defaultStatus: "Didn't Finish", theme: ["#422006", "#78350f", "shield"] },
+        { id: "the-wire", tab: "skips", title: "The Wire", query: "The Wire", year: 2002, platform: "HBO Max", rt: "94%", imdb: "9.3", meta: "Hard Skip · Drug Trade Drama", note: "Hard skip—heavily centered on Baltimore drug trafficking.", defaultStatus: "Didn't Finish", theme: ["#0f172a", "#1e293b", "skyline"] },
+        { id: "game-of-thrones", tab: "skips", title: "Game of Thrones", query: "Game of Thrones", year: 2011, platform: "HBO Max", rt: "89%", imdb: "9.2", meta: "Hard Skip · Sadistic Torture & Finale", note: "Hard skip—sadistic torture worse than Ivar plus a notoriously hated ending.", defaultStatus: "Didn't Finish", theme: ["#450a0a", "#7f1d1d", "crown"] },
+        { id: "the-sopranos", tab: "skips", title: "The Sopranos", query: "The Sopranos", year: 1999, platform: "HBO Max", rt: "92%", imdb: "9.2", meta: "Hard Skip · Mafia Violence", note: "Hard skip—brutal mob violence.", defaultStatus: "Didn't Finish", theme: ["#1c1917", "#292524", "skyline"] },
+        { id: "mindhunter", tab: "skips", title: "Mindhunter", query: "Mindhunter", year: 2017, platform: "Netflix", rt: "97%", imdb: "8.6", meta: "Hard Skip · Serial Killer Horror", note: "Hard skip—nightmare fuel that ruins sleep.", defaultStatus: "Didn't Finish", theme: ["#0f172a", "#1e293b", "key"] },
+        { id: "last-of-us", tab: "skips", title: "The Last of Us", query: "The Last of Us", year: 2023, platform: "HBO Max", rt: "96%", imdb: "8.7", meta: "Hard Skip · Post-Apocalyptic Horror", note: "Hard skip—bleak horror.", defaultStatus: "Didn't Finish", theme: ["#064e3b", "#14532d", "compass"] },
+        { id: "dark", tab: "skips", title: "Dark", query: "Dark", year: 2017, lang: "German", platform: "Netflix", rt: "95%", imdb: "8.7", meta: "Hard Skip · Bleak Mystery", note: "Hard skip—too bleak and depressing.", defaultStatus: "Didn't Finish", theme: ["#0f172a", "#1e293b", "compass"] },
+        { id: "chernobyl", tab: "skips", title: "Chernobyl", query: "Chernobyl", year: 2019, platform: "HBO Max", rt: "95%", imdb: "9.3", meta: "Hard Skip · Disaster Misery", note: "Hard skip—devastatingly bleak.", defaultStatus: "Didn't Finish", theme: ["#1c1917", "#44403c", "shield"] },
+        { id: "adolescence", tab: "skips", title: "Adolescence", query: "Adolescence", year: 2025, platform: "Netflix", rt: "99%", imdb: "8.4", meta: "Hard Skip · Bleak Crime Drama", note: "Hard skip—emotionally devastating misery.", defaultStatus: "Didn't Finish", theme: ["#1e293b", "#334155", "key"] },
+        { id: "bojack", tab: "skips", title: "BoJack Horseman", query: "BoJack Horseman", year: 2014, platform: "Netflix", rt: "93%", imdb: "8.8", meta: "Hard Skip · Animation", note: "Hard skip—no cartoons or animated shows.", defaultStatus: "Didn't Finish", theme: ["#312e81", "#4338ca", "crown"] }
+      ];
+
+      const STORAGE_KEY = "tv_watchlist_germany_v7";
+      const POSTER_CACHE_KEY = "tv_poster_cache_v7";
+      let memoryStatuses = Object.assign({}, DEFAULT_OVERRIDES);
+      let posterCache = {};
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) memoryStatuses = Object.assign({}, DEFAULT_OVERRIDES, JSON.parse(saved));
+        const cachedPosters = localStorage.getItem(POSTER_CACHE_KEY);
+        if (cachedPosters) posterCache = JSON.parse(cachedPosters);
+      } catch (e) {}
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        const txt = document.getElementById("toastText");
+        if (!el || !txt) return;
+        txt.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function getStatus(show) {
+        return memoryStatuses[show.id] || show.defaultStatus;
+      }
+
+      function setStatus(id, val) {
+        memoryStatuses[id] = val;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryStatuses));
+        } catch (e) {}
+        const found = SHOWS.find(s => s.id === id);
+        if (found) showToast(`${found.title} → ${val}`);
+        renderAll();
+      }
+
+      let activeTab = "watchlist";
+      let globalStatusFilter = null;
+      let activePlatform = "All Platforms";
+      let activeStatusFilter = "All Statuses";
+      let searchQuery = "";
+      let currentModalPick = null;
+
+      function svgArt(type) {
+        if (type === "crown") return `<svg class="poster-svg" viewBox="0 0 300 160"><path d="M55 120 L75 55 L120 90 L150 40 L180 90 L225 55 L245 120 Z" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="4"/></svg>`;
+        if (type === "skyline") return `<svg class="poster-svg" viewBox="0 0 300 160"><rect x="75" y="55" width="38" height="90" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3"/><rect x="128" y="30" width="44" height="115" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="3"/><rect x="187" y="65" width="38" height="80" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3"/></svg>`;
+        if (type === "waves") return `<svg class="poster-svg" viewBox="0 0 300 160"><path d="M20 85 Q 85 50, 150 85 T 280 85" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="4"/><path d="M20 110 Q 85 75, 150 110 T 280 110" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="4"/></svg>`;
+        if (type === "compass") return `<svg class="poster-svg" viewBox="0 0 300 160"><circle cx="150" cy="80" r="46" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3"/><polygon points="150,42 162,80 150,118 138,80" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="3"/></svg>`;
+        if (type === "key") return `<svg class="poster-svg" viewBox="0 0 300 160"><circle cx="110" cy="80" r="24" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="4"/><line x1="134" y1="80" x2="215" y2="80" stroke="rgba(255,255,255,0.24)" stroke-width="4"/><line x1="185" y1="80" x2="185" y2="100" stroke="rgba(255,255,255,0.24)" stroke-width="4"/><line x1="205" y1="80" x2="205" y2="100" stroke="rgba(255,255,255,0.24)" stroke-width="4"/></svg>`;
+        return `<svg class="poster-svg" viewBox="0 0 300 160"><path d="M150 32 L205 52 V92 C205 122 150 140 150 140 C150 140 95 122 95 92 V52 Z" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="4"/></svg>`;
+      }
+
+      function statusClass(st) {
+        if (st === "Want to Watch") return "st-want";
+        if (st === "Maybe") return "st-maybe";
+        if (st === "Watching") return "st-watching";
+        if (st === "Didn't Finish") return "st-dnf";
+        return "st-watched";
+      }
+
+      function cardBorderClass(st) {
+        if (st === "Watching") return "border-watching";
+        if (st === "Maybe") return "border-maybe";
+        if (st === "Didn't Finish") return "border-dnf";
+        return "";
+      }
+
+      function stateBadgeHTML(st) {
+        if (st === "Watching") return `<span class="state-pill pill-watching">Watching</span>`;
+        if (st === "Maybe") return `<span class="state-pill pill-maybe">Maybe</span>`;
+        if (st === "Didn't Finish") return `<span class="state-pill pill-dnf">Didn't Finish</span>`;
+        return "";
+      }
+
+      function renderStats() {
+        const counts = { "Want to Watch": 0, "Maybe": 0, "Watching": 0, "Didn't Finish": 0, "Watched": 0 };
+        SHOWS.forEach(s => {
+          const st = getStatus(s);
+          counts[st] = (counts[st] || 0) + 1;
+        });
+        const items = [
+          { status: "Want to Watch", label: "Watchlist", num: counts["Want to Watch"], color: "#a78bfa" },
+          { status: "Maybe", label: "Maybe", num: counts["Maybe"], color: "#fbbf24" },
+          { status: "Watching", label: "Watching", num: counts["Watching"], color: "#38bdf8" },
+          { status: "Didn't Finish", label: "Didn't Finish", num: counts["Didn't Finish"], color: "#fb7185" },
+          { status: "Watched", label: "Watched", num: counts["Watched"], color: "#34d399" }
+        ];
+        document.getElementById("statsGrid").innerHTML = items.map(i => {
+          const isActive = globalStatusFilter === i.status;
+          return `
+            <div class="stat-box ${isActive ? "active-stat" : ""}" style="${isActive ? `border-color:${i.color};` : ""}" data-stat-status="${i.status}">
+              <div class="stat-num" style="color:${i.color}">${i.num}</div>
+              <div class="stat-label">${i.label}</div>
+              <div class="stat-hint">${isActive ? "Active filter" : "Tap to view"}</div>
+            </div>
+          `;
+        }).join("");
+
+        const banner = document.getElementById("globalFilterBanner");
+        if (globalStatusFilter) {
+          banner.classList.add("visible");
+          document.getElementById("globalFilterText").innerHTML = `Filtering all shows marked <strong>${globalStatusFilter}</strong> (${counts[globalStatusFilter] || 0})`;
+        } else {
+          banner.classList.remove("visible");
+        }
+      }
+
+      function renderBars() {
+        const tabs = [
+          { id: "watchlist", label: `Watchlist (${SHOWS.filter(s => s.tab === "watchlist").length})` },
+          { id: "loved", label: `Seen & Loved (${SHOWS.filter(s => s.tab === "loved").length})` },
+          { id: "mixed", label: `Mixed / Endings (${SHOWS.filter(s => s.tab === "mixed").length})` },
+          { id: "skips", label: `Dropped & Skips (${SHOWS.filter(s => s.tab === "skips").length})` }
+        ];
+        document.getElementById("tabsBar").innerHTML = tabs.map(t =>
+          `<button type="button" class="tab-btn ${!globalStatusFilter && activeTab === t.id ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`
+        ).join("");
+
+        const platforms = ["All Platforms", "Netflix", "HBO Max", "Apple TV+", "Prime Video", "Disney+", "Paramount+"];
+        document.getElementById("platformBar").innerHTML = platforms.map(p =>
+          `<button type="button" class="pill-btn ${activePlatform === p ? "active" : ""}" data-plat="${p}">${p}</button>`
+        ).join("");
+
+        const statuses = ["All Statuses", "Want to Watch", "Maybe", "Watching", "Didn't Finish", "Watched"];
+        document.getElementById("statusFilterBar").innerHTML = statuses.map(st =>
+          `<button type="button" class="pill-btn ${(globalStatusFilter || activeStatusFilter) === st ? "active" : ""}" data-stfilter="${st}">${st}</button>`
+        ).join("");
+      }
+
+      function cardHTML(show) {
+        const st = getStatus(show);
+        const cachedUrl = posterCache[show.id] || "";
+        const options = ["Want to Watch", "Maybe", "Watching", "Didn't Finish", "Watched"]
+          .map(o => `<option value="${o}" ${st === o ? "selected" : ""}>${o}</option>`).join("");
+
+        return `
+          <article class="card ${cardBorderClass(st)}">
+            <div class="poster-banner" style="background: linear-gradient(135deg, ${show.theme[0]}, ${show.theme[1]});">
+              ${svgArt(show.theme[2])}
+              <img class="poster-backdrop ${cachedUrl ? "loaded" : ""}" data-poster-bg="${show.id}" src="${cachedUrl}" alt="" aria-hidden="true" referrerpolicy="no-referrer" />
+              <div class="poster-img-wrap">
+                <img class="poster-img ${cachedUrl ? "loaded" : ""}" data-poster-id="${show.id}" src="${cachedUrl}" alt="${show.title} poster" referrerpolicy="no-referrer" />
+              </div>
+              <div class="poster-scrim"></div>
+              <div class="poster-top">
+                <div class="badge-group">
+                  ${show.rank ? `<span class="rank-pill">#${show.rank}</span>` : ""}
+                  <span class="plat-pill">${show.platform} Germany</span>
+                  ${stateBadgeHTML(st)}
+                </div>
+                <span class="rating-pill">${show.rt} RT · <span>★ ${show.imdb}</span></span>
+              </div>
+              <div class="poster-bottom">
+                <div class="show-title">${show.title}</div>
+                <div class="show-meta">${show.meta}</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="note-box">${show.note}</div>
+              <div class="status-row">
+                <span class="status-label">Status</span>
+                <select class="status-select ${statusClass(st)}" data-status-id="${show.id}">${options}</select>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderCards() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = SHOWS.filter(s => {
+          if (globalStatusFilter) {
+            if (getStatus(s) !== globalStatusFilter) return false;
+          } else {
+            if (s.tab !== activeTab) return false;
+            if (activeStatusFilter !== "All Statuses" && getStatus(s) !== activeStatusFilter) return false;
+          }
+          if (activePlatform !== "All Platforms" && s.platform !== activePlatform) return false;
+          if (q && !`${s.title} ${s.platform} ${s.meta} ${s.note}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const grid = document.getElementById("cardsGrid");
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty-state">No shows currently marked "${globalStatusFilter || activeStatusFilter}" under these filters.</div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map(cardHTML).join("");
+        hydrateVisiblePosters(filtered);
+      }
+
+      async function fetchPosterForShow(show, retryCount = 0) {
+        if (posterCache[show.id]) return posterCache[show.id];
+        try {
+          const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(show.query)}`);
+          if (res.status === 429 && retryCount < 2) {
+            await new Promise(r => setTimeout(r, 1500 * (retryCount + 1)));
+            return fetchPosterForShow(show, retryCount + 1);
+          }
+          if (!res.ok) return null;
+          const list = await res.json();
+          if (!Array.isArray(list) || !list.length) return null;
+
+          let best = null;
+          let bestScore = -999;
+          for (const item of list) {
+            const candidate = item.show;
+            if (!candidate || !candidate.image) continue;
+            let score = 100;
+            const premYear = candidate.premiered ? parseInt(candidate.premiered.slice(0, 4), 10) : 0;
+            if (premYear && Math.abs(premYear - show.year) === 0) score += 60;
+            else if (premYear && Math.abs(premYear - show.year) === 1) score += 30;
+            else score -= 35;
+
+            if (show.lang) {
+              if (candidate.language && candidate.language.toLowerCase() === show.lang.toLowerCase()) score += 50;
+              else score -= 45;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              best = candidate;
+            }
+          }
+
+          if (!best) best = list.find(x => x.show && x.show.image)?.show;
+          const imgUrl = best && best.image ? (best.image.original || best.image.medium) : null;
+          if (imgUrl) {
+            posterCache[show.id] = imgUrl.replace(/^http:/i, "https:");
+            try {
+              localStorage.setItem(POSTER_CACHE_KEY, JSON.stringify(posterCache));
+            } catch (e) {}
+            return posterCache[show.id];
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      let activeHydrationToken = 0;
+      async function hydrateVisiblePosters(list) {
+        const token = ++activeHydrationToken;
+        for (let i = 0; i < list.length; i += 2) {
+          if (token !== activeHydrationToken) return;
+          const batch = list.slice(i, i + 2);
+          await Promise.all(batch.map(async show => {
+            const url = await fetchPosterForShow(show);
+            if (url && token === activeHydrationToken) {
+              document.querySelectorAll(`img[data-poster-id="${show.id}"]`).forEach(img => {
+                if (img.getAttribute("src") !== url) img.src = url;
+                img.onload = () => img.classList.add("loaded");
+                if (img.complete && img.naturalWidth > 0) img.classList.add("loaded");
+              });
+              document.querySelectorAll(`img[data-poster-bg="${show.id}"]`).forEach(bg => {
+                if (bg.getAttribute("src") !== url) bg.src = url;
+                bg.onload = () => bg.classList.add("loaded");
+                if (bg.complete && bg.naturalWidth > 0) bg.classList.add("loaded");
+              });
+            }
+          }));
+          await new Promise(r => setTimeout(r, 320));
+        }
+      }
+
+      function openRandomPick() {
+        let pool = SHOWS.filter(s => s.tab === "watchlist" && ["Want to Watch", "Maybe"].includes(getStatus(s)));
+        if (pool.length > 1 && currentModalPick) {
+          pool = pool.filter(s => s.id !== currentModalPick.id);
+        }
+        const pick = pool[Math.floor(Math.random() * pool.length)] || SHOWS[0];
+        currentModalPick = pick;
+        document.getElementById("randomModalBody").innerHTML = cardHTML(pick);
+        document.getElementById("randomModal").classList.add("open");
+        hydrateVisiblePosters([pick]);
+      }
+
+      document.addEventListener("click", e => {
+        const statBox = e.target.closest("[data-stat-status]");
+        if (statBox) {
+          const clickedStatus = statBox.dataset.statStatus;
+          globalStatusFilter = (globalStatusFilter === clickedStatus) ? null : clickedStatus;
+          activeStatusFilter = "All Statuses";
+          renderAll();
+          return;
+        }
+        const tabBtn = e.target.closest("[data-tab]");
+        if (tabBtn) {
+          globalStatusFilter = null;
+          activeTab = tabBtn.dataset.tab;
+          renderAll();
+          return;
+        }
+        const platBtn = e.target.closest("[data-plat]");
+        if (platBtn) {
+          activePlatform = platBtn.dataset.plat;
+          renderAll();
+          return;
+        }
+        const stBtn = e.target.closest("[data-stfilter]");
+        if (stBtn) {
+          globalStatusFilter = null;
+          activeStatusFilter = stBtn.dataset.stfilter;
+          renderAll();
+          return;
+        }
+        if (e.target.id === "randomModal") {
+          document.getElementById("randomModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("clearGlobalFilterBtn").addEventListener("click", () => {
+        globalStatusFilter = null;
+        renderAll();
+      });
+
+      document.addEventListener("change", e => {
+        const sel = e.target.closest("[data-status-id]");
+        if (sel) setStatus(sel.dataset.statusId, sel.value);
+      });
+
+      document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value;
+        renderCards();
+      });
+
+      document.getElementById("randomBtn").addEventListener("click", openRandomPick);
+      document.getElementById("rerollBtn").addEventListener("click", openRandomPick);
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        document.getElementById("randomModal").classList.remove("open");
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        memoryStatuses = Object.assign({}, DEFAULT_OVERRIDES);
+        globalStatusFilter = null;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        showToast("Reset to default watchlist");
+        renderAll();
+      });
+
+      function renderAll() {
+        renderStats();
+        renderBars();
+        renderCards();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
